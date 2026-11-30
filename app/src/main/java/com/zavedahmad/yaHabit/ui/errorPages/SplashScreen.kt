@@ -20,7 +20,7 @@ fun SplashScreen() {
     Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center){
         Image(
 
-            painter = painterResource(id = R.mipmap.ic_launcher_foreground),
+            painter = painterResource(id = R.drawable.ic_launcher_foreground),
             contentDescription = "splash",
             modifier = Modifier.size(300.dp)
         )

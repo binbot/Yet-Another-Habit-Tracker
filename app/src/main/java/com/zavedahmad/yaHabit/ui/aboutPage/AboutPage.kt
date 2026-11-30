@@ -95,14 +95,14 @@ fun AboutPage(backStack: SnapshotStateList<NavKey>, viewModel: AboutPageViewMode
                     modifier = Modifier
 
                         .size(150.dp),
-                    painter = painterResource(id = R.mipmap.ic_launcher_foreground),
+                    painter = painterResource(id = R.drawable.ic_launcher_foreground),
                     contentDescription = " Image"
                 )
                 Column(
                     Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text("YA Habit Tracker", style = MaterialTheme.typography.titleLargeEmphasized)
+                    Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLargeEmphasized)
                     Text(
                         "Version " + stringResource(R.string.app_version),
                         style = MaterialTheme.typography.bodyMedium,

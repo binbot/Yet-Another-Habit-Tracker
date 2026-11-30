@@ -46,7 +46,7 @@ class NotificationHelper(private val context: Context) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(com.zavedahmad.yaHabit.R.mipmap.ic_launcher)
+            .setSmallIcon(com.zavedahmad.yaHabit.R.drawable.ic_stat_way)
             .setColor(habit.color.toArgb())
             .setColorized(true)
             .setContentTitle(habit.name)
@@ -82,7 +82,7 @@ class NotificationHelper(private val context: Context) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val summary = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(com.zavedahmad.yaHabit.R.mipmap.ic_launcher)
+            .setSmallIcon(com.zavedahmad.yaHabit.R.drawable.ic_stat_way)
             .setContentTitle("Habits due")
             .setContentText("$count habits still due today")
             .setStyle(NotificationCompat.InboxStyle().setSummaryText("$count habits"))
