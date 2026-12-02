@@ -273,9 +273,10 @@ fun AddHabitPage(viewModel: AddHabitPageViewModel, backStack: NavBackStack) {
                     )
                     Heading("Time of Day")
                     val selectedDayPart = viewModel.dayPart.collectAsStateWithLifecycle().value
-                    Row(
+                    androidx.compose.foundation.layout.FlowRow(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        maxItemsInEachRow = 2
                     ) {
                         com.zavedahmad.yaHabit.database.enums.DayPart.entries.forEach { part ->
                             androidx.compose.material3.FilterChip(

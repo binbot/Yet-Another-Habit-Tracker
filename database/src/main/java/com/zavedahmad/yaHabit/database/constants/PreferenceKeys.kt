@@ -97,4 +97,14 @@ sealed class PreferenceKeys {
         override val defaultValue = "0"
         override val validValues = (0..59).map { it.toString() }
     }
+
+    object GroupByDayPart : PreferenceKeys() {
+        override val key = "groupByDayPart"
+        override val defaultValue = "false"
+        override val validValues = Values.entries.map { it.value }
+        enum class Values(val value: String) {
+            TRUE("true"),
+            FALSE("false")
+        }
+    }
 }

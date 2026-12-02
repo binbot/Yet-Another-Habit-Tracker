@@ -84,6 +84,7 @@ import com.zavedahmad.yaHabit.database.entities.RoutineEntity
 import com.zavedahmad.yaHabit.database.enums.DayPart
 import com.zavedahmad.yaHabit.database.utils.getAmoledThemeMode
 import com.zavedahmad.yaHabit.database.utils.getFirstDayOfWeek
+import com.zavedahmad.yaHabit.database.utils.getGroupByDayPart
 import com.zavedahmad.yaHabit.database.utils.getShowActive
 import com.zavedahmad.yaHabit.database.utils.getShowArchive
 import com.zavedahmad.yaHabit.database.utils.getTheme
@@ -314,6 +315,8 @@ fun MainPageReorderable(backStack: SnapshotStateList<NavKey>, viewModel: MainPag
                         val hasDayParts = remember(filteredHabits) {
                             filteredHabits.any { it.dayPart != DayPart.ANYTIME }
                         }
+                        val showDayPartGroups =
+                            allPreferences.getGroupByDayPart() && hasDayParts && !isReorderableMode.value
                         val groupedHabits = remember(filteredHabits) {
                             DayPart.entries.mapNotNull { part ->
                                 val list = filteredHabits.filter { it.dayPart == part }
@@ -330,7 +333,7 @@ fun MainPageReorderable(backStack: SnapshotStateList<NavKey>, viewModel: MainPag
                         ) {
                             item { Spacer(Modifier.height(2.dp)) }
 
-                            if (isReorderableMode.value || !hasDayParts) {
+                            if (!showDayPartGroups) {
                                 items(filteredHabits, key = { it.id }) { habit ->
                                     ReorderableItem(
                                         reorderableLazyListState,
@@ -446,7 +449,7 @@ fun MainPageReorderable(backStack: SnapshotStateList<NavKey>, viewModel: MainPag
                                             backStack = backStack,
                                             viewModel = viewModel,
                                             routine = routine,
-                                            isReorderableMode = false
+                                            firstDayOfWeek = allPreferences.getFirstDayOfWeek()
                                         )
                                     }
                                 } else {
@@ -454,7 +457,7 @@ fun MainPageReorderable(backStack: SnapshotStateList<NavKey>, viewModel: MainPag
                                         backStack = backStack,
                                         viewModel = viewModel,
                                         routine = routine,
-                                        isReorderableMode = false
+                                        firstDayOfWeek = allPreferences.getFirstDayOfWeek()
                                     )
                                 }
                             }

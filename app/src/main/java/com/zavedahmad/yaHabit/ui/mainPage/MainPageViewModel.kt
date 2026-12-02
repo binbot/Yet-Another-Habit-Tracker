@@ -87,6 +87,12 @@ class MainPageViewModel(
         }
     }
 
+    fun setGroupByDayPart(value: Boolean) {
+        viewModelScope.launch(Dispatchers.IO) {
+            preferencesRepository.setPreference(PreferenceKeys.GroupByDayPart.key, value.toString())
+        }
+    }
+
     fun collectPreferences() {
         viewModelScope.launch(Dispatchers.IO) {
             preferencesRepository.preferences.collect { _allPreferences.value = it }

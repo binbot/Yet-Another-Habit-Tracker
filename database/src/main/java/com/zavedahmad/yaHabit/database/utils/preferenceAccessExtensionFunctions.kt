@@ -31,3 +31,7 @@ fun List<PreferenceEntity>.getShowArchive(): Boolean{
 fun List<PreferenceEntity>.getShowActive(): Boolean{
     return (find { it.accessKey == "showActive" }?.value ?: PreferencesRepository.defaultPreferences["showActive"] ?: "true").toBoolean()
 }
+
+fun List<PreferenceEntity>.getGroupByDayPart(): Boolean {
+    return (find { it.accessKey == "groupByDayPart" }?.value ?: PreferencesRepository.defaultPreferences["groupByDayPart"] ?: "false").toBoolean()
+}

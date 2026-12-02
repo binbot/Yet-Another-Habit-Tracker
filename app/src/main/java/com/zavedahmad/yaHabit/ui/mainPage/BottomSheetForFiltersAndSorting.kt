@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zavedahmad.yaHabit.database.PreferenceEntity
+import com.zavedahmad.yaHabit.database.utils.getGroupByDayPart
 import com.zavedahmad.yaHabit.database.utils.getShowActive
 import com.zavedahmad.yaHabit.database.utils.getShowArchive
 
@@ -59,6 +60,7 @@ private fun FilterSection(
     val onlyOneFilterIsLeft by remember { derivedStateOf { preferences.value.getShowActive() xor preferences.value.getShowArchive() } }
     val archiveChecked = preferences.value.getShowArchive()
     val activeChecked = preferences.value.getShowActive()
+    val groupByDayPart = preferences.value.getGroupByDayPart()
     FilterSectionHeading("INCLUDE" , )
     Row (horizontalArrangement = Arrangement.spacedBy(10.dp)){
         Spacer(Modifier.Companion.width(5.dp))
@@ -81,6 +83,20 @@ private fun FilterSection(
                 Text("Active")
             },
             enabled = !(onlyOneFilterIsLeft && preferences.value.getShowActive())
+        )
+    }
+    Spacer(Modifier.height(20.dp))
+    FilterSectionHeading("GROUP BY")
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Spacer(Modifier.Companion.width(5.dp))
+        OutlinedToggleButton(
+            colors = ToggleButtonDefaults.outlinedToggleButtonColors(checkedContainerColor = MaterialTheme.colorScheme.primary),
+            onCheckedChange = { viewModel.setGroupByDayPart(it) },
+            checked = groupByDayPart,
+            content = {
+                AnimatedVisibility(groupByDayPart) { Icon(Icons.Default.Check, "grouped") }
+                Text("Time of day")
+            }
         )
     }
 }

@@ -25,7 +25,8 @@ class PreferencesRepository (
             PreferenceKeys.ShowActive.key to PreferenceKeys.ShowActive.defaultValue,
             PreferenceKeys.NotificationsEnabled.key to PreferenceKeys.NotificationsEnabled.defaultValue,
             PreferenceKeys.DefaultReminderHour.key to PreferenceKeys.DefaultReminderHour.defaultValue,
-            PreferenceKeys.DefaultReminderMinute.key to PreferenceKeys.DefaultReminderMinute.defaultValue
+            PreferenceKeys.DefaultReminderMinute.key to PreferenceKeys.DefaultReminderMinute.defaultValue,
+            PreferenceKeys.GroupByDayPart.key to PreferenceKeys.GroupByDayPart.defaultValue
         )
     }
 
