@@ -37,10 +37,6 @@ class HabitDetailsPageViewModel(
     val habitAllData = _habitAllData.asStateFlow()
     private val _habitDetails = MutableStateFlow<HabitEntity?>(null)
     val habitDetails = _habitDetails.asStateFlow()
-    private val _habitsPastYear = MutableStateFlow<List<HabitCompletionEntity>?>(null)
-    val habitsPastYear: StateFlow<List<HabitCompletionEntity>?> = _habitsPastYear
-
-
 
     init {
 

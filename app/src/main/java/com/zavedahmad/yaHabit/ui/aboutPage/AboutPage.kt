@@ -52,18 +52,15 @@ import com.zavedahmad.yaHabit.ui.settingsScreen.SettingsItem
 @Composable
 fun AboutPage(backStack: SnapshotStateList<NavKey>, viewModel: AboutPageViewModel) {
     val context = LocalContext.current
-    val sourceCodeUrl = stringResource(R.string.github_repo)
+    val sourceCodeUrl = stringResource(R.string.source_repo)
     val issueTrackerUrl = stringResource(R.string.issue_tracker)
-    val developerEmail = stringResource(R.string.developer_address)
-    val privacyPolicyUrl = stringResource(R.string.privacy_policy)
     val licenseLink = stringResource(R.string.license)
     val scrollBehavior =
         TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
     val allPreferences = viewModel.allPreferences.collectAsStateWithLifecycle().value
 
     if (allPreferences.isEmpty()) {
-        Text("FuckYou")
-
+        Spacer(Modifier.fillMaxSize())
     } else {
 
 
@@ -152,45 +149,12 @@ fun AboutPage(backStack: SnapshotStateList<NavKey>, viewModel: AboutPageViewMode
                 SettingsItem(
                     icon = {
                         Icon(
-                            imageVector = Icons.Default.MailOutline,
-                            contentDescription = "contact Developer"
-                        )
-                    },
-                    title = "Contact Me", description = developerEmail,
-                    task = {
-                        val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
-                            data =
-                                ("mailto:$developerEmail").toUri() // Replace with desired email
-                        }
-                        context.startActivity(Intent.createChooser(emailIntent, "Send Email"))
-                    },
-                )
-
-                SettingsItem(
-                    icon = {
-                        Icon(
-                            painter = painterResource(R.drawable.shield_lock_open_outline),
-                            contentDescription = "contact Developer"
-                        )
-                    },
-                    title = "Privacy Policy", description = privacyPolicyUrl,
-                    task = {
-                        val intent = Intent(
-                            Intent.ACTION_VIEW,
-                            privacyPolicyUrl.toUri()
-                        )
-                        context.startActivity(intent)
-                    },
-                )
-
-                SettingsItem(
-                    icon = {
-                        Icon(
                             imageVector = Icons.Default.Balance,
                             contentDescription = "Apache-2.0"
                         )
                     },
-                    title = "License", description = "Apache License 2.0",
+                    title = "License & Credits",
+                    description = "Apache License 2.0 • Based on Yet-Another-Habit-Tracker by Zaved Ahmad",
                     task = {
                         val intent = Intent(
                             Intent.ACTION_VIEW,

@@ -43,11 +43,6 @@ class MainPageViewModel(
     private val _routines = MutableStateFlow<List<RoutineEntity>>(emptyList())
     val routines: StateFlow<List<RoutineEntity>> = _routines
 
-    private val showArchive = MutableStateFlow(false)
-
-    private val _devMode = MutableStateFlow<Boolean>(false)
-    val devMode = _devMode.asStateFlow()
-
     init {
         collectPreferences()
         collectHabits()
@@ -104,20 +99,6 @@ class MainPageViewModel(
 
     fun changeReorderableMode(value: Boolean) {
         _isReorderableMode.value = value
-    }
-
-
-    fun deleteAllHabits() {
-        viewModelScope.launch(Dispatchers.IO) {
-            habitRepository.deleteAllHabits()
-        }
-    }
-
-
-    fun addSampleHabits() {
-        viewModelScope.launch(Dispatchers.IO) {
-            habitRepository.addSampleHabits()
-        }
     }
 
     fun deleteHabitById(id: Int) {

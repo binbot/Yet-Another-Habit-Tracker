@@ -6,8 +6,6 @@ import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 
 interface HabitRepository {
-    suspend fun addSampleHabits()
-    suspend fun deleteAllHabits()
     suspend fun move(fromIndex: Int, toIndex: Int)
     suspend fun addHabitItem(habitEntity: HabitEntity) : Long
     suspend fun editItem(habitEntity: HabitEntity)

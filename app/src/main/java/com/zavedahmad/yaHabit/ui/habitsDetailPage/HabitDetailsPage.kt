@@ -76,7 +76,6 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun HabitDetailsPage(viewModel: HabitDetailsPageViewModel, backStack: SnapshotStateList<NavKey>) {
-    viewModel.habitsPastYear.collectAsStateWithLifecycle().value
     val habit = viewModel.habitDetails.collectAsStateWithLifecycle().value
     val habitAllData = viewModel.habitAllData.collectAsStateWithLifecycle().value
     val coroutineScope = rememberCoroutineScope()
@@ -369,32 +368,6 @@ fun HabitDetailsPage(viewModel: HabitDetailsPageViewModel, backStack: SnapshotSt
 
                             StreakChartWidget(habitAllData, habit)
                             Spacer(Modifier.height(40.dp))
-
-//                            Spacer(Modifier.height(100.dp))
-                            /* MonthCalendarNew(
-
-                                 addHabit = { date ->
-                                     coroutineScope.launch(
-                                         Dispatchers.IO
-                                     ) {
-                                         viewModel.habitRepository.addWithPartialCheck(
-                                             HabitCompletionEntity(
-                                                 habitId = viewModel.navKey.habitId,
-                                                 completionDate = date
-                                             )
-                                         )
-                                     }
-                                 },
-                                 deleteHabit = { date ->
-                                     viewModel.deleteHabitEntryWithPartialCheck(
-                                         habitId = habitDetails.id,
-                                         date = date
-                                     )
-                                 },
-                                 habitData = habitAllData
-                             )*/
-
-
                         }
                     }
                 }

@@ -24,14 +24,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import com.zavedahmad.yaHabit.Screen
-import com.zavedahmad.yaHabit.database.printFromDatabaseModule
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MainPageMenu(viewModel: MainPageViewModel, backStack: SnapshotStateList<NavKey>) {
     val isReorderableMode = viewModel.isReorderableMode.collectAsStateWithLifecycle()
     val menuVisible = rememberSaveable { mutableStateOf(false) }
-    val devMode = viewModel.devMode.collectAsStateWithLifecycle()
     Column {
         IconButton(
             onClick = { menuVisible.value = !menuVisible.value },
@@ -76,18 +74,9 @@ fun MainPageMenu(viewModel: MainPageViewModel, backStack: SnapshotStateList<NavK
 
                     }
                 }, onClick = {
-                    printFromDatabaseModule("hii")
                     viewModel.changeReorderableMode(!isReorderableMode.value)
                     menuVisible.value = false
                 })
-                if (devMode.value) {
-                    DropdownMenuItem(
-                        onClick = { viewModel.addSampleHabits() },
-                        text = { Text("add sample habits") })
-                    DropdownMenuItem(
-                        onClick = { viewModel.deleteAllHabits() },
-                        text = { Text("clean Habits") })
-                }
 
             }
         }

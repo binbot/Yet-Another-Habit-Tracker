@@ -253,13 +253,11 @@ fun MainPageReorderable(backStack: SnapshotStateList<NavKey>, viewModel: MainPag
             val reorderableLazyListState =
                 rememberReorderableLazyListState(
                     lazyListState,
-
-                    ) { from, to ->
+                ) { from, to ->
+                    val fromHabit = filteredHabits.firstOrNull { it.id == from.key } ?: return@rememberReorderableLazyListState
+                    val toHabit = filteredHabits.firstOrNull { it.id == to.key } ?: return@rememberReorderableLazyListState
                     listUpdatedChannel.tryReceive()
-                    //println("from: key ${from.key} index ${from.index}  \n to:   key ${to.key} index ${to.index}")
-                    val realFromIndex = filteredHabits[from.index - 1].index
-                    val realToIndex = filteredHabits[to.index - 1].index
-                    viewModel.move(realFromIndex, realToIndex)
+                    viewModel.move(fromHabit.index, toHabit.index)
                     listUpdatedChannel.receive()
                 }
 
@@ -271,7 +269,7 @@ fun MainPageReorderable(backStack: SnapshotStateList<NavKey>, viewModel: MainPag
             ) {
 
 
-                if (filteredHabits.isEmpty()) {
+                if (filteredHabits.isEmpty() && filteredRoutines.isEmpty()) {
                     NoHabitsPage(Modifier.padding(innerPadding))
                 } else {
                     Box {

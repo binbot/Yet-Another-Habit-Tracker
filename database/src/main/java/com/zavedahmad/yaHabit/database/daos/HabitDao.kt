@@ -27,9 +27,6 @@ interface HabitDao {
     @Query("SELECT * FROM HabitTable")
     suspend fun getAllHabits(): List<HabitEntity>
 
-    @Query("DELETE FROM HabitTable")
-    suspend fun deleteAllHabits()
-
     @Query("SELECT * FROM HabitTable ORDER BY `index` ASC")
     fun  getHabitsFlowSortedByIndex(): Flow<List<HabitEntity>>
 
