@@ -564,10 +564,15 @@ class HabitRepositoryImpl(
 
     override fun getTodayCompletionsFlow(): Flow<Map<Int, HabitCompletionEntity?>> {
         val today = LocalDate.now()
-        return habitCompletionDao.getAllCompletionsFlow().map { completions ->
-            completions
-                .filter { it.completionDate == today }
-                .associate { it.habitId to it }
+        return habitCompletionDao.getCompletionsForDateFlow(today).map { completions ->
+            completions.associateBy { it.habitId }
         }
+    }
+
+    override fun getCompletionsInRangeFlow(
+        startDate: LocalDate,
+        endDate: LocalDate
+    ): Flow<List<HabitCompletionEntity>> {
+        return habitCompletionDao.getCompletionsInRangeFlow(startDate, endDate)
     }
 }

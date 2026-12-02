@@ -34,4 +34,5 @@ interface HabitRepository {
     fun getEntryOfCertainHabitIdAndDateFlow(habitId: Int, completionDate: LocalDate) : Flow<HabitCompletionEntity?>
     fun getAllCompletionsGroupedByHabit(): Flow<Map<Int, List<HabitCompletionEntity>>>
     fun getTodayCompletionsFlow(): Flow<Map<Int, HabitCompletionEntity?>>
+    fun getCompletionsInRangeFlow(startDate: LocalDate, endDate: LocalDate): Flow<List<HabitCompletionEntity>>
 }

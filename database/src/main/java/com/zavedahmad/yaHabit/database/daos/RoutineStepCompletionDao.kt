@@ -21,6 +21,9 @@ interface RoutineStepCompletionDao {
     @Query("SELECT * FROM RoutineStepCompletion WHERE completionDate = :date")
     fun getCompletionsForDateFlow(date: LocalDate): Flow<List<RoutineStepCompletionEntity>>
 
+    @Query("SELECT * FROM RoutineStepCompletion WHERE completionDate >= :startDate AND completionDate <= :endDate")
+    fun getCompletionsInRangeFlow(startDate: LocalDate, endDate: LocalDate): Flow<List<RoutineStepCompletionEntity>>
+
     @Query(
         "SELECT c.* FROM RoutineStepCompletion AS c " +
             "INNER JOIN RoutineStep AS s ON s.id = c.stepId " +

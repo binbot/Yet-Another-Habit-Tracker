@@ -57,6 +57,9 @@ class RoutineRepositoryImpl(
 
     // --- first-class routine steps -------------------------------------------------------------
 
+    override fun getAllStepsFlow(): Flow<List<RoutineStepEntity>> =
+        routineStepDao.getAllStepsFlow()
+
     override fun getStepsForRoutineFlow(routineId: Int): Flow<List<RoutineStepEntity>> =
         routineStepDao.getStepsForRoutineFlow(routineId)
 
@@ -103,6 +106,12 @@ class RoutineRepositoryImpl(
 
     override fun getStepCompletionsForDateFlow(date: LocalDate): Flow<List<RoutineStepCompletionEntity>> =
         routineStepCompletionDao.getCompletionsForDateFlow(date)
+
+    override fun getStepCompletionsInRangeFlow(
+        startDate: LocalDate,
+        endDate: LocalDate
+    ): Flow<List<RoutineStepCompletionEntity>> =
+        routineStepCompletionDao.getCompletionsInRangeFlow(startDate, endDate)
 
     override fun getStepCompletionsForStepFlow(stepId: Int): Flow<List<RoutineStepCompletionEntity>> =
         routineStepCompletionDao.getCompletionsForStepFlow(stepId)

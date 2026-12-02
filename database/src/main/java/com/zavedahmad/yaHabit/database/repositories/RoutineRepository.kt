@@ -18,6 +18,7 @@ interface RoutineRepository {
 
     // --- first-class routine steps -------------------------------------------------------------
 
+    fun getAllStepsFlow(): Flow<List<RoutineStepEntity>>
     fun getStepsForRoutineFlow(routineId: Int): Flow<List<RoutineStepEntity>>
     suspend fun getStepsForRoutine(routineId: Int): List<RoutineStepEntity>
     suspend fun addStep(step: RoutineStepEntity): Long
@@ -33,6 +34,7 @@ interface RoutineRepository {
     suspend fun setStepsForRoutine(routineId: Int, steps: List<RoutineStepEntity>)
 
     fun getStepCompletionsForDateFlow(date: LocalDate): Flow<List<RoutineStepCompletionEntity>>
+    fun getStepCompletionsInRangeFlow(startDate: LocalDate, endDate: LocalDate): Flow<List<RoutineStepCompletionEntity>>
     fun getStepCompletionsForStepFlow(stepId: Int): Flow<List<RoutineStepCompletionEntity>>
     fun getStepCompletionsForRoutineFlow(routineId: Int): Flow<List<RoutineStepCompletionEntity>>
     suspend fun setStepDone(stepId: Int, date: LocalDate, done: Boolean)

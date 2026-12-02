@@ -14,6 +14,9 @@ interface RoutineStepDao {
     @Upsert
     suspend fun upsertAll(steps: List<RoutineStepEntity>)
 
+    @Query("SELECT * FROM RoutineStep ORDER BY routineId ASC, `position` ASC")
+    fun getAllStepsFlow(): Flow<List<RoutineStepEntity>>
+
     @Query("SELECT * FROM RoutineStep WHERE routineId = :routineId ORDER BY `position` ASC")
     fun getStepsForRoutineFlow(routineId: Int): Flow<List<RoutineStepEntity>>
 

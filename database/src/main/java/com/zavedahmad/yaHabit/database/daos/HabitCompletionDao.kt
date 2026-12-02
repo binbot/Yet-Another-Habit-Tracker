@@ -56,4 +56,10 @@ interface HabitCompletionDao {
 
     @Query("SELECT * FROM habitCompletion")
     fun getAllCompletionsFlow(): Flow<List<HabitCompletionEntity>>
+
+    @Query("SELECT * FROM habitCompletion WHERE completionDate = :date")
+    fun getCompletionsForDateFlow(date: LocalDate): Flow<List<HabitCompletionEntity>>
+
+    @Query("SELECT * FROM habitCompletion WHERE completionDate >= :startDate AND completionDate <= :endDate")
+    fun getCompletionsInRangeFlow(startDate: LocalDate, endDate: LocalDate): Flow<List<HabitCompletionEntity>>
 }
