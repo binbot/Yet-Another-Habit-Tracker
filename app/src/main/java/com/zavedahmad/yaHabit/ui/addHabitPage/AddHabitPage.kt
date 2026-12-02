@@ -271,6 +271,22 @@ fun AddHabitPage(viewModel: AddHabitPageViewModel, backStack: NavBackStack) {
                         maxLines = 8
 
                     )
+                    Heading("Time of Day")
+                    val selectedDayPart = viewModel.dayPart.collectAsStateWithLifecycle().value
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        com.zavedahmad.yaHabit.database.enums.DayPart.entries.forEach { part ->
+                            androidx.compose.material3.FilterChip(
+                                selected = selectedDayPart == part,
+                                onClick = { viewModel.setDayPart(part) },
+                                label = { Text(part.label, maxLines = 1) },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+
                     Heading("Target Days")
                     FrequencySelector(
                         viewModel,

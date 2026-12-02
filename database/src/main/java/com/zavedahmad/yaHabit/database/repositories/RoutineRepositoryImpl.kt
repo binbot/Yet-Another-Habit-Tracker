@@ -3,11 +3,9 @@ package com.zavedahmad.yaHabit.database.repositories
 import androidx.room.withTransaction
 import com.zavedahmad.yaHabit.database.MainDatabase
 import com.zavedahmad.yaHabit.database.daos.RoutineDao
-import com.zavedahmad.yaHabit.database.daos.RoutineItemDao
 import com.zavedahmad.yaHabit.database.daos.RoutineStepCompletionDao
 import com.zavedahmad.yaHabit.database.daos.RoutineStepDao
 import com.zavedahmad.yaHabit.database.entities.RoutineEntity
-import com.zavedahmad.yaHabit.database.entities.RoutineItemEntity
 import com.zavedahmad.yaHabit.database.entities.RoutineStepCompletionEntity
 import com.zavedahmad.yaHabit.database.entities.RoutineStepEntity
 import kotlinx.coroutines.flow.Flow
@@ -15,7 +13,6 @@ import java.time.LocalDate
 
 class RoutineRepositoryImpl(
     private val routineDao: RoutineDao,
-    private val routineItemDao: RoutineItemDao,
     private val routineStepDao: RoutineStepDao,
     private val routineStepCompletionDao: RoutineStepCompletionDao,
     private val db: MainDatabase
@@ -45,41 +42,12 @@ class RoutineRepositoryImpl(
 
     override fun getRoutineByIdFlow(id: Int): Flow<RoutineEntity?> = routineDao.getByIdFlow(id)
 
-    override fun getItemsForRoutineFlow(routineId: Int): Flow<List<RoutineItemEntity>> = routineItemDao.getItemsForRoutineFlow(routineId)
-
-    override suspend fun getItemsForRoutine(routineId: Int): List<RoutineItemEntity> = routineItemDao.getItemsForRoutine(routineId)
-
-    override fun getRoutinesForHabitFlow(habitId: Int): Flow<List<RoutineItemEntity>> = routineItemDao.getRoutinesForHabitFlow(habitId)
-
     override suspend fun moveRoutine(fromIndex: Int, toIndex: Int) {
         val entity = routineDao.getByIndex(fromIndex)
         db.withTransaction {
             routineDao.pluck(entity.index)
             routineDao.vacant(toIndex)
             routineDao.changeIndex(toIndex, entity.id)
-        }
-    }
-
-    override suspend fun moveItemInRoutine(routineId: Int, fromIndex: Int, toIndex: Int) {
-        val items = routineItemDao.getItemsForRoutine(routineId)
-        val from = items.firstOrNull { it.index == fromIndex } ?: return
-        val to = items.firstOrNull { it.index == toIndex } ?: run {
-            // if moving to end beyond current, allow
-            if (toIndex >= items.size) {
-                db.withTransaction {
-                    routineItemDao.pluck(routineId, from.index)
-                    // place at end
-                    val newIdx = items.size - 1
-                    routineItemDao.changeIndex(newIdx, routineId, from.habitId)
-                }
-                return
-            }
-            return
-        }
-        db.withTransaction {
-            routineItemDao.pluck(routineId, from.index)
-            routineItemDao.vacant(routineId, to.index)
-            routineItemDao.changeIndex(to.index, routineId, from.habitId)
         }
     }
 

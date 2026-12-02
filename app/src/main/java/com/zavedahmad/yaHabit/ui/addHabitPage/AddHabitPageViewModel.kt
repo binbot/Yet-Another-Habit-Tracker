@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.zavedahmad.yaHabit.Screen
 import com.zavedahmad.yaHabit.database.daos.HabitDao
 import com.zavedahmad.yaHabit.database.entities.HabitEntity
+import com.zavedahmad.yaHabit.database.enums.DayPart
 import com.zavedahmad.yaHabit.database.enums.HabitStreakType
 import com.zavedahmad.yaHabit.database.PreferenceEntity
 import com.zavedahmad.yaHabit.database.daos.PreferencesDao
@@ -60,6 +61,13 @@ class AddHabitPageViewModel(
     val reminderHour = _reminderHour.asStateFlow()
     private val _reminderMinute = MutableStateFlow<Int?>(null)
     val reminderMinute = _reminderMinute.asStateFlow()
+
+    private val _dayPart = MutableStateFlow(DayPart.ANYTIME)
+    val dayPart = _dayPart.asStateFlow()
+
+    fun setDayPart(part: DayPart) {
+        _dayPart.value = part
+    }
 
 
     init {
@@ -156,7 +164,8 @@ class AddHabitPageViewModel(
                 isNegative = _isNegative.value,
                 reminderEnabled = _reminderEnabled.value,
                 reminderHour = _reminderHour.value,
-                reminderMinute = _reminderMinute.value
+                reminderMinute = _reminderMinute.value,
+                dayPart = _dayPart.value
 
             )
             viewModelScope.launch(Dispatchers.IO) {
@@ -181,7 +190,8 @@ class AddHabitPageViewModel(
                         isNegative = _isNegative.value,
                         reminderEnabled = _reminderEnabled.value,
                         reminderHour = _reminderHour.value,
-                        reminderMinute = _reminderMinute.value
+                        reminderMinute = _reminderMinute.value,
+                        dayPart = _dayPart.value
                     )
                 )
             }
@@ -230,6 +240,7 @@ class AddHabitPageViewModel(
                     _reminderEnabled.value = existingHabitHolder.reminderEnabled
                     _reminderHour.value = existingHabitHolder.reminderHour
                     _reminderMinute.value = existingHabitHolder.reminderMinute
+                    _dayPart.value = existingHabitHolder.dayPart
                 }
             }
         }

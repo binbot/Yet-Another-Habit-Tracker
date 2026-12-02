@@ -32,7 +32,8 @@ import com.zavedahmad.yaHabit.R
 fun MainPageTopAppBar(
     viewModel: MainPageViewModel,
     backStack: SnapshotStateList<NavKey>,
-    scrollBehavior: TopAppBarScrollBehavior
+    scrollBehavior: TopAppBarScrollBehavior,
+    showFilterAction: Boolean = true
 ) {
     val isReorderableMode = viewModel.isReorderableMode.collectAsStateWithLifecycle()
     val colorForBorder = MaterialTheme.colorScheme.outlineVariant.copy(0.5f)
@@ -48,7 +49,7 @@ fun MainPageTopAppBar(
         },
         title = {
             Text(
-                "Habits & Routines",
+                "Way",
                 fontWeight = FontWeight.Bold
             )
         },
@@ -77,16 +78,16 @@ fun MainPageTopAppBar(
             if (!isReorderableMode.value
             ) {
                 Row {
-
-
-                    IconButton(onClick = { viewModel.setBottomSheetVisibility(true) },
-                        shapes = IconButtonDefaults.shapes(
-                            IconButtonDefaults.extraSmallRoundShape
-                        )) {
-                        Icon(
-                            painterResource(R.drawable.list_status),
-                            contentDescription = "Sort and filter"
-                        )
+                    if (showFilterAction) {
+                        IconButton(onClick = { viewModel.setBottomSheetVisibility(true) },
+                            shapes = IconButtonDefaults.shapes(
+                                IconButtonDefaults.extraSmallRoundShape
+                            )) {
+                            Icon(
+                                painterResource(R.drawable.list_status),
+                                contentDescription = "Sort and filter"
+                            )
+                        }
                     }
                     MainPageMenu(viewModel, backStack)
                 }

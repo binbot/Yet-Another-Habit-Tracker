@@ -88,10 +88,9 @@ fun HabitItemReorderableNew(
 
     val coroutineScope = rememberCoroutineScope()
     val color = if (isDragging) {
-        CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surfaceBright)
-
+        CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest)
     } else {
-        CardDefaults.outlinedCardColors()
+        CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
     }
     val cardElevation = if (isDragging) {
         CardDefaults.outlinedCardElevation(defaultElevation = 10.dp)

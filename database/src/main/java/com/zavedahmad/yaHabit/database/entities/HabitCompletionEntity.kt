@@ -17,7 +17,10 @@ import java.time.LocalDate
         parentColumns = ["id"],
         childColumns = ["habitId"],
         onDelete = ForeignKey.CASCADE
-    )], indices = [Index(value = ["habitId"])]
+    )], indices = [
+        Index(value = ["habitId"]),
+        Index(value = ["habitId", "completionDate"], unique = true)
+    ]
 )
 data class HabitCompletionEntity(
 
@@ -33,6 +36,10 @@ data class HabitCompletionEntity(
     @ColumnInfo(defaultValue = "false")
     val isNotNeeded: Boolean = false,
     val sourceRoutineId: Int? = null,
+    @ColumnInfo(defaultValue = "'manual'")
+    val source: String = "manual",
+    @ColumnInfo(defaultValue = "0")
+    val updatedAt: Long = 0L,
     @PrimaryKey(autoGenerate = true) val id: Int = 0
 
 ) : Parcelable

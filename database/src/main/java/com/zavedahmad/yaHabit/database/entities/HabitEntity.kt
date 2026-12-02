@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.zavedahmad.yaHabit.database.enums.DayPart
 import com.zavedahmad.yaHabit.database.enums.HabitStreakType
 
 @Entity(tableName = "HabitTable")
@@ -28,7 +29,9 @@ data class HabitEntity(
     @ColumnInfo(defaultValue = "0")
     val reminderEnabled : Boolean = false,
     val reminderHour : Int? = null,
-    val reminderMinute : Int? = null
+    val reminderMinute : Int? = null,
+    @ColumnInfo(defaultValue = "'ANYTIME'")
+    val dayPart: DayPart = DayPart.ANYTIME
 
     )
 

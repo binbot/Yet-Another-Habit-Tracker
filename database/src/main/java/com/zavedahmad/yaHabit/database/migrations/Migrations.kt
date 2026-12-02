@@ -42,3 +42,47 @@ val MIGRATION_6_7 = object : Migration(6, 7) {
         )
     }
 }
+
+/**
+ * v7 -> v8:
+ * 1. Deduplicate any duplicate (habitId, completionDate) rows in `habitCompletion`, preserving
+ *    real entries (repetitions > 0, skip, or note) over placeholders, then enforce uniqueness.
+ * 2. Add `dayPart` to `HabitTable` (default 'ANYTIME') for Morning/Afternoon/Evening/Anytime grouping.
+ * 3. Add `source` and `updatedAt` to `habitCompletion`.
+ * 4. Drop the legacy `RoutineItem` table (replaced by `RoutineStep` in v7).
+ */
+val MIGRATION_7_8 = object : Migration(7, 8) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        // Deduplicate (habitId, completionDate) before creating the unique index.
+        db.execSQL(
+            """
+            DELETE FROM `habitCompletion`
+            WHERE EXISTS (
+                SELECT 1 FROM `habitCompletion` AS `other`
+                WHERE `other`.`habitId` = `habitCompletion`.`habitId`
+                  AND `other`.`completionDate` = `habitCompletion`.`completionDate`
+                  AND (
+                      (CASE WHEN `other`.`repetitionsOnThisDay` > 0 OR `other`.`skip` = 1 OR `other`.`note` IS NOT NULL THEN 1 ELSE 0 END)
+                      > (CASE WHEN `habitCompletion`.`repetitionsOnThisDay` > 0 OR `habitCompletion`.`skip` = 1 OR `habitCompletion`.`note` IS NOT NULL THEN 1 ELSE 0 END)
+                      OR (
+                          (CASE WHEN `other`.`repetitionsOnThisDay` > 0 OR `other`.`skip` = 1 OR `other`.`note` IS NOT NULL THEN 1 ELSE 0 END)
+                          = (CASE WHEN `habitCompletion`.`repetitionsOnThisDay` > 0 OR `habitCompletion`.`skip` = 1 OR `habitCompletion`.`note` IS NOT NULL THEN 1 ELSE 0 END)
+                          AND (
+                              `other`.`repetitionsOnThisDay` > `habitCompletion`.`repetitionsOnThisDay`
+                              OR (`other`.`repetitionsOnThisDay` = `habitCompletion`.`repetitionsOnThisDay` AND `other`.`id` > `habitCompletion`.`id`)
+                          )
+                      )
+                  )
+            )
+            """.trimIndent()
+        )
+        db.execSQL(
+            "CREATE UNIQUE INDEX IF NOT EXISTS `index_habitCompletion_habitId_completionDate` " +
+                "ON `habitCompletion` (`habitId`, `completionDate`)"
+        )
+        db.execSQL("ALTER TABLE `HabitTable` ADD COLUMN `dayPart` TEXT NOT NULL DEFAULT 'ANYTIME'")
+        db.execSQL("ALTER TABLE `habitCompletion` ADD COLUMN `source` TEXT NOT NULL DEFAULT 'manual'")
+        db.execSQL("ALTER TABLE `habitCompletion` ADD COLUMN `updatedAt` INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("DROP TABLE IF EXISTS `RoutineItem`")
+    }
+}
