@@ -393,12 +393,12 @@ fun MainPageReorderable(backStack: SnapshotStateList<NavKey>, viewModel: MainPag
                 }
 
                 MainTab.PROGRESS -> {
+                    val globalStats by viewModel.globalStats.collectAsStateWithLifecycle()
                     ProgressTabOverview(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(innerPadding),
-                        habits = currentHabits.filter { !it.isArchived },
-                        routines = currentRoutines.filter { !it.isArchived },
+                        globalStats = globalStats,
                         backStack = backStack
                     )
                 }
@@ -513,78 +513,223 @@ private fun DayPartHeader(part: DayPart, count: Int) {
 @Composable
 private fun ProgressTabOverview(
     modifier: Modifier,
-    habits: List<HabitEntity>,
-    routines: List<RoutineEntity>,
+    globalStats: com.zavedahmad.yaHabit.database.engine.GlobalStats?,
     backStack: SnapshotStateList<NavKey>
 ) {
+    if (globalStats == null) {
+        Box(modifier, contentAlignment = Alignment.Center) {
+            Text(
+                "Loading progress…",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        return
+    }
+
+    val todayProgress = if (globalStats.todayTotalCount > 0) {
+        globalStats.todayMetCount.toFloat() / globalStats.todayTotalCount.toFloat()
+    } else 0f
+
     LazyColumn(
         modifier = modifier.padding(horizontal = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item { Spacer(Modifier.height(4.dp)) }
+
+        // Today's completion + 7-day / 30-day consistency
         item {
-            Row(
+            Card(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                )
             ) {
-                Card(
-                    modifier = Modifier.weight(1f),
-                    shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-                    )
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Column(Modifier.padding(16.dp)) {
-                        Text(
-                            text = "${habits.size}",
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Text(
-                            text = "Active Habits",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column {
+                            Text(
+                                "Today",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                "${globalStats.todayMetCount} / ${globalStats.todayTotalCount} done",
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text(
+                                    "${globalStats.weeklyCompletionRate}%",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    "7-day",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text(
+                                    "${globalStats.monthlyCompletionRate}%",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    "30-day",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                     }
+                    androidx.compose.material3.LinearProgressIndicator(
+                        progress = { todayProgress },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(8.dp)
+                            .clip(MaterialTheme.shapes.small),
+                        color = MaterialTheme.colorScheme.primary,
+                        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                    )
                 }
+            }
+        }
+
+        // Combined 16-week consistency heatmap
+        item {
+            com.zavedahmad.yaHabit.ui.stats.CompactHeatmapCard(
+                title = "Overall Consistency",
+                subtitle = "Last 16 weeks",
+                intensityForDate = { date -> globalStats.dailyActivityMap[date] ?: 0f }
+            )
+        }
+
+        // Weakest weekday overall insight
+        if (globalStats.weakestWeekdayOverall != null) {
+            item {
+                val dayName = globalStats.weakestWeekdayOverall!!.getDisplayName(
+                    java.time.format.TextStyle.FULL,
+                    java.util.Locale.getDefault()
+                )
                 Card(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.large,
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerLow
                     )
                 ) {
-                    Column(Modifier.padding(16.dp)) {
-                        Text(
-                            text = "${routines.size}",
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(
+                            Icons.Default.BarChart,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.tertiary,
+                            modifier = Modifier.size(20.dp)
                         )
                         Text(
-                            text = "Active Routines",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            "Across all scheduled items, ${dayName}s are your toughest day.",
+                            style = MaterialTheme.typography.bodyMedium
                         )
                     }
                 }
             }
         }
-        if (habits.isNotEmpty()) {
+
+        // Streaks at risk today
+        if (globalStats.streaksAtRisk.isNotEmpty()) {
             item {
                 Text(
-                    "Habits",
+                    "Streaks at Risk Today",
                     style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 6.dp)
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(top = 4.dp)
                 )
             }
-            items(habits, key = { "prog-habit-${it.id}" }) { habit ->
+            items(
+                globalStats.streaksAtRisk,
+                key = { "risk-${if (it.isRoutine) "r" else "h"}-${it.id}" }
+            ) { item ->
+                val unit = if (item.cycleBased) {
+                    if (item.currentStreak == 1) "cycle" else "cycles"
+                } else {
+                    if (item.currentStreak == 1) "day" else "days"
+                }
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { backStack.add(Screen.HabitDetailsPageRoute(habit.id)) },
+                        .clickable {
+                            if (item.isRoutine) {
+                                backStack.add(Screen.RoutineDetailsPageRoute(item.id))
+                            } else {
+                                backStack.add(Screen.HabitDetailsPageRoute(item.id))
+                            }
+                        },
+                    shape = MaterialTheme.shapes.medium,
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(item.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                            Text(
+                                "${item.currentStreak} $unit streak on the line",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                        Icon(
+                            Icons.Default.ChevronRight,
+                            contentDescription = "Open",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
+
+        // Tracked Totals (dedicated per-unit measurable highlights, never lumped together)
+        if (globalStats.measurableHighlights.isNotEmpty()) {
+            item {
+                Text(
+                    "Tracked Totals",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
+            items(
+                globalStats.measurableHighlights,
+                key = { "meas-${it.habit.id}" }
+            ) { mh ->
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { backStack.add(Screen.HabitDetailsPageRoute(mh.habit.id)) },
                     shape = MaterialTheme.shapes.medium,
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerLow
@@ -598,6 +743,7 @@ private fun ProgressTabOverview(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Row(
+                            modifier = Modifier.weight(1f),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
@@ -605,66 +751,27 @@ private fun ProgressTabOverview(
                                 Modifier
                                     .size(12.dp)
                                     .clip(CircleShape)
-                                    .background(habit.color)
+                                    .background(mh.habit.color)
                             )
-                            Text(habit.name, style = MaterialTheme.typography.bodyLarge)
+                            Column {
+                                Text(mh.habit.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                                Text(
+                                    "Today: ${com.zavedahmad.yahabit.common.formatNumber.formatNumberToReadable(mh.todayValue)} ${mh.unit} · 7d: ${com.zavedahmad.yahabit.common.formatNumber.formatNumberToReadable(mh.weekTotal)} (${com.zavedahmad.yahabit.common.formatNumber.formatNumberToReadable(mh.dailyAvgWeek)}/d)",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                         Icon(
                             Icons.Default.ChevronRight,
-                            contentDescription = "Open stats",
+                            contentDescription = "Open D/W/M/Y stats",
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
             }
         }
-        if (routines.isNotEmpty()) {
-            item {
-                Text(
-                    "Routines",
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 6.dp)
-                )
-            }
-            items(routines, key = { "prog-routine-${it.id}" }) { routine ->
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { backStack.add(Screen.RoutineDetailsPageRoute(routine.id)) },
-                    shape = MaterialTheme.shapes.medium,
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-                    )
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Box(
-                                Modifier
-                                    .size(12.dp)
-                                    .clip(CircleShape)
-                                    .background(routine.color)
-                            )
-                            Text(routine.name, style = MaterialTheme.typography.bodyLarge)
-                        }
-                        Icon(
-                            Icons.Default.ChevronRight,
-                            contentDescription = "Open stats",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-        }
+
         item { Spacer(Modifier.height(24.dp)) }
     }
 }

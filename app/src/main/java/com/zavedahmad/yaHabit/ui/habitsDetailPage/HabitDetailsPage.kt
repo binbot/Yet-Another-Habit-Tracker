@@ -63,11 +63,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import com.zavedahmad.yaHabit.R
 import com.zavedahmad.yaHabit.Screen
+import com.zavedahmad.yaHabit.database.engine.StatsEngine
 import com.zavedahmad.yaHabit.database.utils.getAmoledThemeMode
 import com.zavedahmad.yaHabit.database.utils.getFirstDayOfWeek
 import com.zavedahmad.yaHabit.database.utils.getTheme
 import com.zavedahmad.yaHabit.ui.components.ConfirmationDialog
 import com.zavedahmad.yaHabit.ui.mainPage.DialogueForHabit
+import com.zavedahmad.yaHabit.ui.stats.InsightsCard
+import com.zavedahmad.yaHabit.ui.stats.KpiGrid
+import com.zavedahmad.yaHabit.ui.stats.QuantityStatsCard
+import com.zavedahmad.yaHabit.ui.stats.WeekdayBreakdownCard
 import com.zavedahmad.yaHabit.ui.theme.YaHabitTheme
 import com.zavedahmad.yahabit.common.formatNumber.formatNumberToReadable
 import kotlinx.coroutines.Dispatchers
@@ -291,83 +296,134 @@ fun HabitDetailsPage(viewModel: HabitDetailsPageViewModel, backStack: SnapshotSt
                                 Text("Goal: ${formatNumberToReadable(habit.repetitionPerDay)} ${habit.measurementUnit}")
                             }
                         }
+                        val stats = androidx.compose.runtime.remember(habit, habitAllData) {
+                            StatsEngine.computeHabitStats(habit, habitAllData)
+                        }
                         Column(
-                            Modifier.padding(horizontal = 10.dp)
-
-
+                            Modifier.padding(horizontal = 14.dp),
+                            verticalArrangement = Arrangement.spacedBy(14.dp)
                         ) {
-                            if (habit.description != "") {
-                                Text(habit.description)
-                            }
-
-                            Spacer(Modifier.height(10.dp))
-
-                            Box(
-                                Modifier
-                                    .clip(MaterialTheme.shapes.large)
-                                    .clickable(onClick = { dialogueVisible.value = true })
-                            ) {
-                                FullDataGridCalender(
-                                    habitData = habitAllData,
-                                    incrementHabit = { date ->
-
-                                        coroutineScope.launch(
-                                            Dispatchers.IO
-                                        ) {
-                                            viewModel.habitRepository.incrementRepetitions(
-                                                date = date,
-                                                habitId = habit.id
-                                            )
-                                        }
-                                    },
-                                    deleteHabit = { date ->
-                                        coroutineScope.launch(
-                                            Dispatchers.IO
-                                        ) {
-                                            viewModel.habitRepository.deleteHabitCompletionEntry(
-                                                habitId = habit.id,
-                                                date = date
-                                            )
-                                        }
-                                    },
-                                    firstDayOfWeek = allPreferences.getFirstDayOfWeek(),
-
-
-                                    interactive = false,
-                                    skipHabit = { },
-                                    unSkipHabit = {},
-                                    habitEntity = habit,
-                                    dialogueComposable = { visible, onDismiss, habitCompletionEntity, completionDate -> },
-                                )
-                            }
-
-                            Spacer(Modifier.height(20.dp))
-                            HorizontalDivider()
-                            Spacer(Modifier.height(20.dp))
-                            FrequencyChart(habitAllData, habit)
-                            Spacer(Modifier.height(20.dp))
-                            HorizontalDivider()
-                            Spacer(Modifier.height(20.dp))
-
-
-                            PieChartDetail(habitAllData, habit)
-                            Spacer(Modifier.height(20.dp))
-                            HorizontalDivider()
-                            Spacer(Modifier.height(20.dp))
-
-                            Row(
-                                Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start
-                            ) {
+                            if (habit.description.isNotEmpty()) {
                                 Text(
-                                    "Top Streaks",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    textDecoration = TextDecoration.Underline
+                                    habit.description,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            Spacer(Modifier.height(10.dp))
 
-                            StreakChartWidget(habitAllData, habit)
-                            Spacer(Modifier.height(40.dp))
+                            KpiGrid(
+                                successRate = stats.successRate,
+                                currentStreak = stats.currentStreak,
+                                bestStreak = stats.bestStreak,
+                                metDays = stats.metDays,
+                                trackedDays = stats.trackedDays,
+                                cycleBased = stats.cycleBased
+                            )
+
+                            InsightsCard(
+                                streakAtRisk = stats.streakAtRisk,
+                                daysToPersonalRecord = stats.daysToPersonalRecord,
+                                weakestWeekday = stats.weakestWeekday,
+                                cycleBased = stats.cycleBased
+                            )
+
+                            stats.quantity?.let { q ->
+                                QuantityStatsCard(quantity = q)
+                            }
+
+                            androidx.compose.material3.Card(
+                                shape = MaterialTheme.shapes.large,
+                                colors = androidx.compose.material3.CardDefaults.cardColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                                )
+                            ) {
+                                Column(Modifier.padding(10.dp)) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 4.dp, vertical = 4.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            "History Heatmap",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                        Text(
+                                            "Tap to edit",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                    Box(
+                                        Modifier
+                                            .clip(MaterialTheme.shapes.medium)
+                                            .clickable(onClick = { dialogueVisible.value = true })
+                                    ) {
+                                        FullDataGridCalender(
+                                            habitData = habitAllData,
+                                            incrementHabit = { date ->
+                                                coroutineScope.launch(Dispatchers.IO) {
+                                                    viewModel.habitRepository.incrementRepetitions(
+                                                        date = date,
+                                                        habitId = habit.id
+                                                    )
+                                                }
+                                            },
+                                            deleteHabit = { date ->
+                                                coroutineScope.launch(Dispatchers.IO) {
+                                                    viewModel.habitRepository.deleteHabitCompletionEntry(
+                                                        habitId = habit.id,
+                                                        date = date
+                                                    )
+                                                }
+                                            },
+                                            firstDayOfWeek = allPreferences.getFirstDayOfWeek(),
+                                            interactive = false,
+                                            skipHabit = { },
+                                            unSkipHabit = {},
+                                            habitEntity = habit,
+                                            dialogueComposable = { _, _, _, _ -> },
+                                        )
+                                    }
+                                }
+                            }
+
+                            WeekdayBreakdownCard(
+                                weekdayRates = stats.weekdayRates,
+                                weakestWeekday = stats.weakestWeekday
+                            )
+
+                            androidx.compose.material3.Card(
+                                shape = MaterialTheme.shapes.large,
+                                colors = androidx.compose.material3.CardDefaults.cardColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                                )
+                            ) {
+                                Box(Modifier.padding(14.dp)) {
+                                    PieChartDetail(habitAllData, habit)
+                                }
+                            }
+
+                            androidx.compose.material3.Card(
+                                shape = MaterialTheme.shapes.large,
+                                colors = androidx.compose.material3.CardDefaults.cardColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                                )
+                            ) {
+                                Column(Modifier.padding(14.dp)) {
+                                    Text(
+                                        "Top Streaks",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                    Spacer(Modifier.height(10.dp))
+                                    StreakChartWidget(habitAllData, habit)
+                                }
+                            }
+
+                            Spacer(Modifier.height(24.dp))
                         }
                     }
                 }
